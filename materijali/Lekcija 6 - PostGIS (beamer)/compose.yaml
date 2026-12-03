@@ -1,0 +1,32 @@
+# PostGIS + pgAdmin za vježbe iz GIS-a
+# Pokretanje:  docker compose up -d
+# Zaustavljanje: docker compose down        (podaci ostaju u volumenu)
+# Brisanje svega, i podataka: docker compose down -v
+#
+# PostGIS:  localhost:5432, baza gis, korisnik gis, lozinka gis
+# pgAdmin:  http://localhost:8080  (admin@example.com / admin);
+#           pri registraciji servera host je "postgis", a ne "localhost"
+
+services:
+  postgis:
+    image: postgis/postgis:18-3.7
+    # platform: linux/amd64        # otkomentarisati na Mac-u sa Apple čipom
+    environment:
+      POSTGRES_USER: gis
+      POSTGRES_PASSWORD: gis
+      POSTGRES_DB: gis
+    ports: ["5432:5432"]
+    volumes: ["gis-podaci:/var/lib/postgresql"]
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports: ["8080:80"]
+    depends_on: [postgis]
+    restart: unless-stopped
+
+volumes:
+  gis-podaci:
